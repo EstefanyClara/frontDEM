@@ -1,0 +1,28 @@
+.salida-container {
+  margin-top: 1.5rem;
+  padding: 1.5rem 2rem;
+  background-color: #ffffff;
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.salida-container h2 {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.salida-container p {
+  margin-bottom: 1.5rem;
+}
+
+.form-label {
+  font-weight: 500;
+}
+
+.insumo-resumen {
+  border: 1px solid #e0e0e0;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  background-color: #f8f9fa;
+}
+

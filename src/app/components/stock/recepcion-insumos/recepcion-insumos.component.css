@@ -1,0 +1,40 @@
+.recepcion-container {
+  margin-top: 1.5rem;
+  padding: 1.5rem 2rem;
+  background-color: #ffffff;
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.recepcion-container h2 {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.recepcion-container p {
+  margin-bottom: 1.5rem;
+}
+
+.form-label {
+  font-weight: 500;
+}
+
+.qr-preview {
+  max-width: 420px;
+}
+
+.qr-text {
+  font-family: monospace;
+  font-size: 0.85rem;
+}
+
+.btn-primary {
+  background-color: #0d6efd;
+  border-color: #0d6efd;
+}
+
+.btn-primary:hover {
+  background-color: #0b5ed7;
+  border-color: #0a58ca;
+}
+

@@ -1,0 +1,93 @@
+<app-nav-bar></app-nav-bar>
+
+<div class="container recepcion-container">
+  <h2>Recepción de Insumos</h2>
+  <p class="text-muted">Complete los datos para registrar la recepción en el stock.</p>
+
+  <form [formGroup]="recepcionForm" (ngSubmit)="onSubmit()" novalidate>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Nombre *</label>
+        <input type="text" class="form-control" formControlName="marca">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Marca *</label>
+        <input type="text" class="form-control" formControlName="marca">
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Equipo </label>
+        <input type="text" class="form-control" formControlName="equipo">
+      </div>
+
+      <div class="col-12">
+        <label class="form-label">Detalles *</label>
+        <textarea class="form-control" rows="2" formControlName="detalles"></textarea>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Cantidad *</label>
+        <input type="number" class="form-control" formControlName="cantidad" min="1">
+      </div>
+
+      <div class="col-md-8">
+        <label class="form-label">Proveedor *</label>
+        <input type="text" class="form-control" formControlName="proveedor">
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Imagen</label>
+        <input type="file" class="form-control" (change)="onImagenChange($event)" accept="image/*">
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label d-block">Origen de la compra *</label>
+        <div class="form-check form-check-inline">
+          <input
+            class="form-check-input"
+            type="radio"
+            id="origenLicitatoria"
+            value="licitatoria"
+            formControlName="origen"
+            (change)="onOrigenChange()">
+          <label class="form-check-label" for="origenLicitatoria">
+            Compra licitatoria
+          </label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input
+            class="form-check-input"
+            type="radio"
+            id="origenFondo"
+            value="fondo_rotatorio"
+            formControlName="origen"
+            (change)="onOrigenChange()">
+          <label class="form-check-label" for="origenFondo">
+            Fondo rotatorio
+          </label>
+        </div>
+      </div>
+
+      <div class="col-12" *ngIf="recepcionForm.get('origen')?.value === 'licitatoria'">
+        <label class="form-label">Detalle de la compra licitatoria *</label>
+        <textarea class="form-control" rows="2" formControlName="detalleLicitacion"></textarea>
+      </div>
+    </div>
+
+    <div class="mt-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div *ngIf="qrData" class="qr-preview">
+        <label class="form-label d-block">Contenido para código QR</label>
+        <textarea class="form-control qr-text" rows="3" readonly>{{ qrData }}</textarea>
+        <small class="text-muted">
+          Este es el texto que se codificará en el código QR para pegar en el insumo.
+        </small>
+      </div>
+      <div class="ms-auto d-flex gap-2">
+        <button type="button" class="btn btn-outline-secondary" (click)="cancelar()">Cancelar</button>
+        <button type="button" class="btn btn-outline-primary" (click)="generarQR()">Generar código QR</button>
+        <button type="submit" class="btn btn-primary">Guardar recepción</button>
+      </div>
+    </div>
+  </form>
+</div>
+

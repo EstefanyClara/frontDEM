@@ -16,6 +16,11 @@ import { InformesTecnicosComponent } from './components/informes-tecnicos/inform
 import { adminguardGuard } from './adminguard.guard';
 import { MantenimientosComponent } from './components/mantenimientos/mantenimientos.component';
 import { MantenimientoFormComponent } from './components/mantenimiento-form/mantenimiento-form.component';
+import { StockComponent } from './components/stock/stock.component'; //Fofito agrego esto 
+import { RecepcionInsumosComponent } from './components/stock/recepcion-insumos/recepcion-insumos.component';
+import { SalidaInsumosComponent } from './components/stock/salida-insumos/salida-insumos.component';
+import { PedidosInternosComponent } from './components/stock/pedidos-internos/pedidos-internos.component';
+import { ProductosComponent } from './components/stock/productos/productos.component';
 export const routes: Routes = [
     {path: 'novedades', component: NovedadesComponent, canActivate: [AuthGuard]},
     {path: 'novedadForm', component: NovedadFormComponent},
@@ -30,6 +35,11 @@ export const routes: Routes = [
     {path: 'compras', component: ComprasComponent, canActivate: [AuthGuard]},
     {path: 'informes-tecnicos', component: InformesTecnicosComponent, canActivate: [AuthGuard]},
     {path: 'mantenimientos', component: MantenimientosComponent, canActivate: [AuthGuard]},
+    {path: 'stock', component: StockComponent, canActivate: [AuthGuard]},
+    {path: 'stock/recepcion', component: RecepcionInsumosComponent, canActivate: [AuthGuard]},
+    {path: 'stock/salida', component: SalidaInsumosComponent, canActivate: [AuthGuard]},
+    {path: 'stock/pedidos-internos', component: PedidosInternosComponent, canActivate: [AuthGuard]},
+    {path: 'stock/productos', component: ProductosComponent, canActivate: [AuthGuard]},
     {path: 'mantenimientos/nuevo', component: MantenimientoFormComponent, canActivate: [AuthGuard]},
     {
       path: 'mantenimientos/editar/:id',
@@ -69,6 +79,11 @@ export const routes: Routes = [
           allowedUsernames: ['gpaz']
         }
       },
+      {
+        path: 'stock',
+        loadComponent: () => import('./components/stock/stock.component').then(m => m.StockComponent),
+        canActivate: [AuthGuard]
+      },	
     {
         path: 'cajamanager',
         loadComponent: () => import('./components/cajamanager/cajamanager.component').then(m => m.CajamanagerComponent),

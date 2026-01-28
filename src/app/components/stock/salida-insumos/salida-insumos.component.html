@@ -1,0 +1,48 @@
+<app-nav-bar></app-nav-bar>
+
+<div class="container salida-container">
+  <h2>Salida de Insumos</h2>
+  <p class="text-muted">Busque el insumo y registre la salida para descontar del stock.</p>
+
+  <form [formGroup]="salidaForm" novalidate>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Buscar por marca o código *</label>
+        <div class="input-group">
+          <input type="text" class="form-control" formControlName="terminoBusqueda" placeholder="Ej: COD-123 o marca del cable">
+          <button type="button" class="btn btn-outline-primary" (click)="buscarInsumo()">Buscar</button>
+        </div>
+        <div *ngIf="mensajeErrorBusqueda" class="text-danger small mt-1">
+          {{ mensajeErrorBusqueda }}
+        </div>
+      </div>
+
+      <div class="col-md-6" *ngIf="insumoEncontrado">
+        <div class="insumo-resumen">
+          <h6>Insumo encontrado</h6>
+          <p class="mb-1"><strong>Código:</strong> {{ insumoEncontrado.codigo }}</p>
+          <p class="mb-1"><strong>Marca:</strong> {{ insumoEncontrado.marca }}</p>
+          <p class="mb-1"><strong>Detalles:</strong> {{ insumoEncontrado.detalles }}</p>
+          <p class="mb-0"><strong>Stock actual (demo):</strong> {{ insumoEncontrado.stockActual }}</p>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Servicio *</label>
+        <input type="text" class="form-control" formControlName="servicio" placeholder="Servicio/sector que recibe el insumo">
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Cantidad a retirar *</label>
+        <input type="number" class="form-control" formControlName="cantidad" min="1">
+      </div>
+    </div>
+
+    <div class="mt-4 d-flex justify-content-end gap-2">
+      <button type="button" class="btn btn-outline-secondary" (click)="cancelar()">Cancelar</button>
+      <button type="button" class="btn btn-outline-primary" (click)="generarReciboPDF()" [disabled]="!insumoEncontrado">Generar recibo (PDF)</button>
+      <button type="button" class="btn btn-primary" (click)="confirmarSalida()" [disabled]="!insumoEncontrado">Confirmar salida</button>
+    </div>
+  </form>
+</div>
+

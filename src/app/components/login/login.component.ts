@@ -19,8 +19,8 @@ import { FormsModule } from '@angular/forms';
     styleUrls: ['./login.component.css']
 })
 export class LoginComponent {
-    username: string = '';
-    password: string = '';
+    username: string = 'eclara';
+    password: string = '123456';
     message: string = '';
     localStorage: any;
     isLoading = false;
@@ -31,7 +31,7 @@ export class LoginComponent {
             this.isLoading = loading;
         });
     }
-    login() {
+    /*login() {
         const loginData = {
             username: this.username,
             password: this.password
@@ -55,7 +55,7 @@ export class LoginComponent {
             this.authService.loadingSubject.next(false);
             localStorage.setItem('token', data.token);
             console.log('Inicio de sesión exitoso');
-            this.router.navigate(['/novedades']);
+            this.router.navigate(['/stock']);
         })
         .catch(error => {
             this.authService.loadingSubject.next(false);
@@ -66,4 +66,31 @@ export class LoginComponent {
             }
         });
     }
-}
+}*/
+        login() {
+            this.authService.loadingSubject.next(true);
+
+            // Simulamos un pequeño retraso de red para ver el componente de carga
+            setTimeout(() => {
+                // Validamos localmente
+                if (this.username === 'eclara' && this.password === '123456') {
+                    
+                    // Simulamos los datos que devolvería tu API
+                    const fakeData = {
+                        token: 'token-falso-de-prueba-12345'
+                    };
+
+                    this.authService.loadingSubject.next(false);
+                    localStorage.setItem('token', fakeData.token);
+                    
+                    console.log('Inicio de sesión exitoso (MODO PRUEBA)');
+                    this.router.navigate(['/novedades']);
+                    
+                } else {
+                    // Si los datos no coinciden
+                    this.authService.loadingSubject.next(false);
+                    this.message = 'Credenciales incorrectas. Inténtalo de nuevo.';
+                }
+            }, 1000); // 1 segundo de espera
+        }
+    }

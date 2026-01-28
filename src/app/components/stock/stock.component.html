@@ -1,0 +1,77 @@
+<app-nav-bar></app-nav-bar>
+
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+
+<div class="container-fluid stock-container">
+  <div class="stock-header">
+    <h2>Gestión de Stock</h2>
+    <p class="text-muted">Seleccione una operación de stock para continuar</p>
+  </div>
+
+  <div *ngIf="alertasBajoStock.length" class="alert alert-warning" role="alert">
+    <strong>Alerta de stock bajo:</strong>
+    <ul class="mb-0">
+      <li *ngFor="let alerta of alertasBajoStock">
+        {{ alerta.codigo }} - {{ alerta.marca }} (stock restante: {{ alerta.stockRestante }})
+      </li>
+    </ul>
+  </div>
+
+  <div class="row g-4 justify-content-center">
+    <div class="col-12 col-md-6 col-lg-4">
+      <button class="stock-button recepcion" (click)="onRecepcionInsumos()">
+        <span class="material-symbols-outlined stock-icon">
+          inventory_2
+        </span>
+        <span class="stock-text">
+          RECEPCIÓN DE INSUMOS
+        </span>
+      </button>
+    </div>
+
+    <div class="col-12 col-md-6 col-lg-4">
+      <button class="stock-button salida" (click)="onSalidaInsumos()">
+        <span class="material-symbols-outlined stock-icon">
+          outbound
+        </span>
+        <span class="stock-text">
+          SALIDA INSUMOS
+        </span>
+      </button>
+    </div>
+
+    <div class="col-12 col-md-6 col-lg-4">
+      <button class="stock-button pedidos" (click)="onPedidosInternos()">
+        <span class="material-symbols-outlined stock-icon">
+          assignment
+        </span>
+        <span class="stock-text">
+          PEDIDOS INTERNOS
+        </span>
+      </button>
+    </div>
+
+    <div class="col-12 col-md-6 col-lg-4">
+      <button class="stock-button productos" (click)="onProductos()">
+        <span class="material-symbols-outlined stock-icon">
+          category
+        </span>
+        <span class="stock-text">
+          PRODUCTOS
+        </span>
+      </button>
+    </div>
+
+    <div class="col-12 col-md-6 col-lg-4">
+      <button class="stock-button importar" (click)="onImportarExcel()">
+        <span class="material-symbols-outlined stock-icon">
+          file_upload
+        </span>
+        <span class="stock-text">
+          IMPORTAR A EXCEL
+        </span>
+      </button>
+    </div>
+  </div>
+</div>
+

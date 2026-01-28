@@ -1,0 +1,115 @@
+<app-nav-bar></app-nav-bar>
+
+<div class="container productos-container">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div>
+      <h2>Productos en stock</h2>
+      <p class="text-muted mb-0">Visualice los insumos como tarjetas o como listado.</p>
+    </div>
+    <div class="btn-group" role="group">
+      <button
+        type="button"
+        class="btn btn-outline-primary"
+        [class.active]="vista === 'grid'"
+        (click)="cambiarVista('grid')">
+        Vista tarjetas
+      </button>
+      <button
+        type="button"
+        class="btn btn-outline-primary"
+        [class.active]="vista === 'lista'"
+        (click)="cambiarVista('lista')">
+        Vista listado
+      </button>
+    </div>
+  </div>
+
+  <!-- Vista tipo tienda (tarjetas) -->
+  <div *ngIf="vista === 'grid'" class="row g-3">
+    <div
+      class="col-12 col-sm-6 col-md-4 col-lg-3"
+      *ngFor="let producto of productos">
+      <div class="card producto-card" (dblclick)="abrirDetalle(producto)">
+        <img
+          [src]="producto.imagenUrl"
+          class="card-img-top producto-img"
+          [alt]="producto.nombre">
+        <div class="card-body">
+          <h5 class="card-title">{{ producto.nombre }}</h5>
+          <p class="card-text text-muted mb-1">{{ producto.marca }}</p>
+          <p class="card-text mb-1"><strong>Cantidad:</strong> {{ producto.stockActual }}</p>
+          <p class="card-text small text-truncate" [title]="producto.descripcion">
+            {{ producto.descripcion }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vista listado -->
+  <div *ngIf="vista === 'lista'" class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Imagen</th>
+          <th>Código</th>
+          <th>Nombre</th>
+          <th>Marca</th>
+          <th>Cantidad</th>
+          <th>Proveedor</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          *ngFor="let producto of productos"
+          (dblclick)="abrirDetalle(producto)"
+          style="cursor: pointer;">
+          <td>
+            <img [src]="producto.imagenUrl" [alt]="producto.nombre" class="tabla-img">
+          </td>
+          <td>{{ producto.codigo }}</td>
+          <td>{{ producto.nombre }}</td>
+          <td>{{ producto.marca }}</td>
+          <td>{{ producto.stockActual }}</td>
+          <td>{{ producto.proveedor }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal de detalles -->
+<div
+  class="modal-backdrop-custom"
+  *ngIf="mostrarModal && productoSeleccionado"
+  (click)="cerrarModal()">
+  <div class="modal-dialog-custom" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h5 class="modal-title">{{ productoSeleccionado?.nombre }}</h5>
+      <button type="button" class="btn-close" aria-label="Close" (click)="cerrarModal()"></button>
+    </div>
+    <div class="modal-body">
+      <div class="row g-3">
+        <div class="col-md-5 text-center">
+          <img
+            [src]="productoSeleccionado?.imagenUrl"
+            [alt]="productoSeleccionado?.nombre"
+            class="modal-img">
+        </div>
+        <div class="col-md-7">
+          <p><strong>Código:</strong> {{ productoSeleccionado?.codigo }}</p>
+          <p><strong>Marca:</strong> {{ productoSeleccionado?.marca }}</p>
+          <p><strong>Proveedor:</strong> {{ productoSeleccionado?.proveedor }}</p>
+          <p *ngIf="productoSeleccionado?.equipo"><strong>Equipo asociado:</strong> {{ productoSeleccionado?.equipo }}</p>
+          <p><strong>Cantidad en stock:</strong> {{ productoSeleccionado?.stockActual }}</p>
+          <p><strong>Descripción:</strong></p>
+          <p class="mb-0">{{ productoSeleccionado?.descripcion }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="cerrarModal()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
