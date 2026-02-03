@@ -64,6 +64,10 @@
   color: #fd7e14; /* naranja */
 }
 
+.stock-button.proveedores .stock-icon {
+  color: #0dcaf0; /* info */
+}
+
 .stock-button.importar .stock-icon {
   color: #6f42c1; /* violeta */
 }

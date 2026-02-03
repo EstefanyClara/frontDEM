@@ -3,7 +3,9 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterModule, Router } from '@angular/router';
 import { NavBarComponent } from '../../nav-bar/nav-bar.component';
-import { Insumo, StockService } from '../../../services/stock.service';
+import { Insumo } from '../../../models/Insumo';
+import { StockService } from '../../../services/stock/stock.service';
+
 
 @Component({
   selector: 'app-salida-insumos',
@@ -42,7 +44,7 @@ export class SalidaInsumosComponent {
       return;
     }
 
-    this.stockService.buscarInsumoPorCodigoOMarca(termino).subscribe(insumo => {
+    this.stockService.getInsumoPorId(termino).subscribe(insumo => {
       if (!insumo) {
         this.mensajeErrorBusqueda = 'No se encontró un insumo con ese dato.';
         return;
@@ -80,9 +82,9 @@ export class SalidaInsumosComponent {
           <h1>Recibo de salida de insumos</h1>
           <table>
             <tr><td><strong>Fecha:</strong></td><td>${new Date().toLocaleString()}</td></tr>
-            <tr><td><strong>Código:</strong></td><td>${this.insumoEncontrado.codigo}</td></tr>
+            <tr><td><strong>Código:</strong></td><td>${this.insumoEncontrado.id}</td></tr>
             <tr><td><strong>Marca:</strong></td><td>${this.insumoEncontrado.marca}</td></tr>
-            <tr><td><strong>Detalles:</strong></td><td>${this.insumoEncontrado.detalles}</td></tr>
+            <tr><td><strong>Detalles:</strong></td><td>${this.insumoEncontrado.nombre}</td></tr>
             <tr><td><strong>Servicio:</strong></td><td>${servicio}</td></tr>
             <tr><td><strong>Cantidad entregada:</strong></td><td>${cantidad}</td></tr>
           </table>
@@ -108,24 +110,11 @@ export class SalidaInsumosComponent {
 
     const { cantidad, servicio } = this.salidaForm.value;
 
-    this.stockService.registrarSalida(this.insumoEncontrado, cantidad, servicio).subscribe(res => {
-      this.stockRestante = res.stockRestante;
-
-      if (this.stockRestante < 0) {
-        alert('La cantidad a retirar supera el stock disponible.');
-        return;
-      }
-
-      if (this.stockRestante < 30) {
-        alert('Atención: el stock de este insumo quedó por debajo de 30 unidades.');
-      }
-
-      // Opcional: redirigir de nuevo al panel de stock
-      this.router.navigate(['/stock']);
-    });
   }
-
   cancelar(): void {
+    this.router.navigate(['/stock']);
+  }
+  volver(): void {
     this.router.navigate(['/stock']);
   }
 }

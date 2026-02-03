@@ -1,0 +1,49 @@
+<app-nav-bar></app-nav-bar>
+
+<div class="container proveedores-container">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div>
+      <h2>Proveedores</h2>
+      <p class="text-muted mb-0">Listado de proveedores registrados.</p>
+    </div>
+    <button type="button" class="btn btn-outline-secondary" (click)="volver()">
+      Volver a Stock
+    </button>
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger" role="alert">
+    {{ error }}
+  </div>
+
+  <div *ngIf="cargando" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Cargando...</span>
+    </div>
+    <p class="mt-2 text-muted">Cargando proveedores...</p>
+  </div>
+
+  <div *ngIf="!cargando && !error">
+    <div *ngIf="proveedores.length === 0" class="alert alert-info" role="alert">
+      No hay proveedores cargados. Se agregarán al registrar recepciones de insumos.
+    </div>
+
+    <div *ngIf="proveedores.length > 0" class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Contacto</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of proveedores">
+            <td>{{ p.id }}</td>
+            <td>{{ p.nombre }}</td>
+            <td>{{ p.contacto || '—' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

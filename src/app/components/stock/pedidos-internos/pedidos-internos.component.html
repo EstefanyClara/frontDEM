@@ -1,15 +1,23 @@
 <app-nav-bar></app-nav-bar>
 
 <div class="container pedidos-container">
-  <h2>Pedidos internos de Insumos</h2>
-  <p class="text-muted">Busque el insumo, cargue el servicio, la ficha técnica y la cantidad solicitada.</p>
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div>
+      <h2>Pedidos internos de Insumos</h2>
+      <p class="text-muted">Busque el insumo, cargue el servicio, la ficha técnica y la cantidad solicitada.</p>
+    </div>
+    <button type="button" class="btn btn-outline-secondary" (click)="volver()">
+      Volver a Stock
+    </button>
+  </div>
 
   <form [formGroup]="pedidoForm" novalidate>
     <div class="row g-3">
       <div class="col-md-6">
         <label class="form-label">Buscar por marca o código *</label>
         <div class="input-group">
-          <input type="text" class="form-control" formControlName="terminoBusqueda" placeholder="Ej: COD-123 o marca del cable">
+          <input type="text" class="form-control" formControlName="terminoBusqueda"
+            placeholder="Ej: COD-123 o marca del cable">
           <button type="button" class="btn btn-outline-primary" (click)="buscarInsumo()">Buscar</button>
         </div>
         <div *ngIf="mensajeErrorBusqueda" class="text-danger small mt-1">
@@ -20,21 +28,23 @@
       <div class="col-md-6" *ngIf="insumoEncontrado">
         <div class="insumo-resumen">
           <h6>Insumo encontrado</h6>
-          <p class="mb-1"><strong>Código:</strong> {{ insumoEncontrado.codigo }}</p>
+          <p class="mb-1"><strong>Código:</strong> {{ insumoEncontrado.id }}</p>
           <p class="mb-1"><strong>Marca:</strong> {{ insumoEncontrado.marca }}</p>
-          <p class="mb-1"><strong>Detalles:</strong> {{ insumoEncontrado.detalles }}</p>
-          <p class="mb-0"><strong>Stock actual (demo):</strong> {{ insumoEncontrado.stockActual }}</p>
+          <p class="mb-1"><strong>Detalles:</strong> {{ insumoEncontrado.descripcion }}</p>
+          <p class="mb-0"><strong>Stock actual (demo):</strong> {{ insumoEncontrado.stock_actual }}</p>
         </div>
       </div>
 
       <div class="col-md-6">
         <label class="form-label">Servicio solicitante *</label>
-        <input type="text" class="form-control" formControlName="servicio" placeholder="Servicio/sector que solicita el insumo">
+        <input type="text" class="form-control" formControlName="servicio"
+          placeholder="Servicio/sector que solicita el insumo">
       </div>
 
       <div class="col-md-6">
         <label class="form-label">Nº Ficha técnica *</label>
-        <input type="text" class="form-control" formControlName="numeroFichaTecnica" placeholder="Número de ficha técnica">
+        <input type="text" class="form-control" formControlName="numeroFichaTecnica"
+          placeholder="Número de ficha técnica">
       </div>
 
       <div class="col-md-6">
@@ -45,9 +55,10 @@
 
     <div class="mt-4 d-flex justify-content-end gap-2">
       <button type="button" class="btn btn-outline-secondary" (click)="cancelar()">Cancelar</button>
-      <button type="button" class="btn btn-outline-primary" (click)="generarReciboPDF()" [disabled]="!insumoEncontrado">Generar pedido (PDF)</button>
-      <button type="button" class="btn btn-primary" (click)="confirmarPedido()" [disabled]="!insumoEncontrado">Confirmar pedido</button>
+      <button type="button" class="btn btn-outline-primary" (click)="generarReciboPDF()"
+        [disabled]="!insumoEncontrado">Generar pedido (PDF)</button>
+      <button type="button" class="btn btn-primary" (click)="confirmarPedido()" [disabled]="!insumoEncontrado">Confirmar
+        pedido</button>
     </div>
   </form>
 </div>
-

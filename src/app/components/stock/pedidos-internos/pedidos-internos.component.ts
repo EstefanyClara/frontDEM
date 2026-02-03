@@ -3,7 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterModule, Router } from '@angular/router';
 import { NavBarComponent } from '../../nav-bar/nav-bar.component';
-import { Insumo, StockService } from '../../../services/stock.service';
+import { Insumo } from '../../../models/Insumo';
+import { StockService } from '../../../services/stock/stock.service';
 
 @Component({
   selector: 'app-pedidos-internos',
@@ -43,7 +44,7 @@ export class PedidosInternosComponent {
       return;
     }
 
-    this.stockService.buscarInsumoPorCodigoOMarca(termino).subscribe(insumo => {
+    this.stockService.getInsumoPorId(termino).subscribe(insumo => {
       if (!insumo) {
         this.mensajeErrorBusqueda = 'No se encontró un insumo con ese dato.';
         return;
@@ -82,9 +83,9 @@ export class PedidosInternosComponent {
           <table>
             <tr><td><strong>Fecha:</strong></td><td>${new Date().toLocaleString()}</td></tr>
             <tr><td><strong>Nº Ficha técnica:</strong></td><td>${numeroFichaTecnica}</td></tr>
-            <tr><td><strong>Código:</strong></td><td>${this.insumoEncontrado.codigo}</td></tr>
+            <tr><td><strong>Código:</strong></td><td>${this.insumoEncontrado.id}</td></tr>
             <tr><td><strong>Marca:</strong></td><td>${this.insumoEncontrado.marca}</td></tr>
-            <tr><td><strong>Detalles:</strong></td><td>${this.insumoEncontrado.detalles}</td></tr>
+            <tr><td><strong>Detalles:</strong></td><td>${this.insumoEncontrado.nombre}</td></tr>
             <tr><td><strong>Servicio solicitante:</strong></td><td>${servicio}</td></tr>
             <tr><td><strong>Cantidad solicitada:</strong></td><td>${cantidad}</td></tr>
           </table>
@@ -110,7 +111,7 @@ export class PedidosInternosComponent {
 
     const { cantidad, servicio } = this.pedidoForm.value;
 
-    this.stockService.registrarSalida(this.insumoEncontrado, cantidad, servicio).subscribe(res => {
+    /*this.stockService.registrarSalida(this.insumoEncontrado, cantidad, servicio).subscribe(res => {
       this.stockRestante = res.stockRestante;
 
       if (this.stockRestante < 0) {
@@ -123,10 +124,13 @@ export class PedidosInternosComponent {
       }
 
       this.router.navigate(['/stock']);
-    });
+    });*/
   }
 
   cancelar(): void {
+    this.router.navigate(['/stock']);
+  }
+  volver(): void {
     this.router.navigate(['/stock']);
   }
 }

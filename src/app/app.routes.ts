@@ -20,77 +20,79 @@ import { StockComponent } from './components/stock/stock.component'; //Fofito ag
 import { RecepcionInsumosComponent } from './components/stock/recepcion-insumos/recepcion-insumos.component';
 import { SalidaInsumosComponent } from './components/stock/salida-insumos/salida-insumos.component';
 import { PedidosInternosComponent } from './components/stock/pedidos-internos/pedidos-internos.component';
-import { ProductosComponent } from './components/stock/productos/productos.component';
+import { InsumosComponent } from './components/stock/insumos/insumos.component';
 export const routes: Routes = [
-    {path: 'novedades', component: NovedadesComponent, canActivate: [AuthGuard]},
-    {path: 'novedadForm', component: NovedadFormComponent},
-    {path: 'documentos',component: DocumentosComponent},
-    {path: 'taller', component: TallerComponent, canActivate: [AuthGuard]},
-    {path: 'login', component: LoginComponent},
-    {path: 'reset-password', component: ResetpasswordComponent},
-    {path: 'change-password', component: ChangePasswordComponent, canActivate: [AuthGuard]},
-    {path: 'formulario', component: FacturacionFormComponent, canActivate: [AuthGuard]},
-    {path: 'reporte', component: ReporteComponent, canActivate: [AuthGuard]},
-    {path: 'facturacion', component: FacturacionComponent, canActivate: [AuthGuard]},
-    {path: 'compras', component: ComprasComponent, canActivate: [AuthGuard]},
-    {path: 'informes-tecnicos', component: InformesTecnicosComponent, canActivate: [AuthGuard]},
-    {path: 'mantenimientos', component: MantenimientosComponent, canActivate: [AuthGuard]},
-    {path: 'stock', component: StockComponent, canActivate: [AuthGuard]},
-    {path: 'stock/recepcion', component: RecepcionInsumosComponent, canActivate: [AuthGuard]},
-    {path: 'stock/salida', component: SalidaInsumosComponent, canActivate: [AuthGuard]},
-    {path: 'stock/pedidos-internos', component: PedidosInternosComponent, canActivate: [AuthGuard]},
-    {path: 'stock/productos', component: ProductosComponent, canActivate: [AuthGuard]},
-    {path: 'mantenimientos/nuevo', component: MantenimientoFormComponent, canActivate: [AuthGuard]},
-    {
-      path: 'mantenimientos/editar/:id',
-      loadComponent: () => import('./components/mantenimiento-form/mantenimiento-form.component').then(m => m.MantenimientoFormComponent),
-      canActivate: [AuthGuard]
-    },
-    {
-      path: 'mantenimientos/detalles/:id',
-      loadComponent: () => import('./components/mantenimiento-detalles/mantenimiento-detalles.component').then(m => m.MantenimientoDetallesComponent),
-      canActivate: [AuthGuard]
-    },
+  { path: 'novedades', component: NovedadesComponent, canActivate: [AuthGuard] },
+  { path: 'novedadForm', component: NovedadFormComponent },
+  { path: 'documentos', component: DocumentosComponent },
+  { path: 'taller', component: TallerComponent, canActivate: [AuthGuard] },
+  { path: 'login', component: LoginComponent },
+  { path: 'reset-password', component: ResetpasswordComponent },
+  { path: 'change-password', component: ChangePasswordComponent, canActivate: [AuthGuard] },
+  { path: 'formulario', component: FacturacionFormComponent, canActivate: [AuthGuard] },
+  { path: 'reporte', component: ReporteComponent, canActivate: [AuthGuard] },
+  { path: 'facturacion', component: FacturacionComponent, canActivate: [AuthGuard] },
+  { path: 'compras', component: ComprasComponent, canActivate: [AuthGuard] },
+  { path: 'informes-tecnicos', component: InformesTecnicosComponent, canActivate: [AuthGuard] },
+  { path: 'mantenimientos', component: MantenimientosComponent, canActivate: [AuthGuard] },
+  { path: 'stock', component: StockComponent, canActivate: [AuthGuard] },
+  { path: 'stock/recepcion', component: RecepcionInsumosComponent, canActivate: [AuthGuard] },
+  { path: 'stock/salida', component: SalidaInsumosComponent, canActivate: [AuthGuard] },
+  { path: 'stock/pedidos-internos', component: PedidosInternosComponent, canActivate: [AuthGuard] },
+  { path: 'stock/insumos', component: InsumosComponent, canActivate: [AuthGuard] },
+  { path: 'mantenimientos/nuevo', component: MantenimientoFormComponent, canActivate: [AuthGuard] },
+  {
+    path: 'mantenimientos/editar/:id',
+    loadComponent: () => import('./components/mantenimiento-form/mantenimiento-form.component').then(m => m.MantenimientoFormComponent),
+    canActivate: [AuthGuard]
+  },
+  {
+    path: 'mantenimientos/detalles/:id',
+    loadComponent: () => import('./components/mantenimiento-detalles/mantenimiento-detalles.component').then(m => m.MantenimientoDetallesComponent),
+    canActivate: [AuthGuard]
+  },
 
-    {
-      path: 'detalles-compra/:id',
-      loadComponent: () =>
-        import('./components/detalles-compra/detalles-compra.component')
-          .then(m => m.DetallesCompraComponent)
+  {
+    path: 'detalles-compra/:id',
+    loadComponent: () =>
+      import('./components/detalles-compra/detalles-compra.component')
+        .then(m => m.DetallesCompraComponent)
+  }
+  ,
+  {
+    path: 'secretaria',
+    loadComponent: () => import('./components/secretaria/secretaria.component').then(m => m.SecretariaComponent)
+  },
+  {
+    path: 'new-password',
+    loadComponent: () => import('./components/newpassword/newpassword.component').then(m => m.NewpasswordComponent),
+
+  },
+
+  {
+    path: 'unauthorized',
+    loadComponent: () => import('../app/components/unauthorized/unauthorized.component').then(m => m.UnauthorizedComponent)
+  },
+  {
+    path: 'usermanagement',
+    loadComponent: () => import('./components/usermanagement/usermanagement.component').then(m => m.UsermanagementComponent),
+    canActivate: [adminguardGuard],
+    data: {
+      allowedUsernames: ['gpaz']
     }
-    ,
-    {path: 'secretaria',
-      loadComponent: () => import('./components/secretaria/secretaria.component').then(m => m.SecretariaComponent)},
-    {
-      path: 'new-password',
-      loadComponent: () => import('./components/newpassword/newpassword.component').then(m => m.NewpasswordComponent),
-    
-    },
-
-    {
-        path: 'unauthorized',
-        loadComponent: () => import('../app/components/unauthorized/unauthorized.component').then(m => m.UnauthorizedComponent)
-      },
-    {
-        path: 'usermanagement',
-        loadComponent: () => import('./components/usermanagement/usermanagement.component').then(m => m.UsermanagementComponent),
-        canActivate: [adminguardGuard],
-        data: {
-          allowedUsernames: ['gpaz']
-        }
-      },
-      {
-        path: 'stock',
-        loadComponent: () => import('./components/stock/stock.component').then(m => m.StockComponent),
-        canActivate: [AuthGuard]
-      },	
-    {
-        path: 'cajamanager',
-        loadComponent: () => import('./components/cajamanager/cajamanager.component').then(m => m.CajamanagerComponent),
-        canActivate: [adminguardGuard],
-        data: {
-          allowedUsernames: ['gpaz','maolivera','mpediferro']
-        }
-      },
-    {path: '', redirectTo: 'login', pathMatch: 'full'}
+  },
+  {
+    path: 'stock',
+    loadComponent: () => import('./components/stock/stock.component').then(m => m.StockComponent),
+    canActivate: [AuthGuard]
+  },
+  {
+    path: 'cajamanager',
+    loadComponent: () => import('./components/cajamanager/cajamanager.component').then(m => m.CajamanagerComponent),
+    canActivate: [adminguardGuard],
+    data: {
+      allowedUsernames: ['gpaz', 'maolivera', 'mpediferro']
+    }
+  },
+  { path: '', redirectTo: 'login', pathMatch: 'full' }
 ];

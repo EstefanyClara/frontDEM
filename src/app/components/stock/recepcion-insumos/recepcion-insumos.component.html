@@ -1,43 +1,85 @@
 <app-nav-bar></app-nav-bar>
 
 <div class="container recepcion-container">
-  <h2>Recepción de Insumos</h2>
-  <p class="text-muted">Complete los datos para registrar la recepción en el stock.</p>
-
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div>
+      <h2>Recepción de Insumos</h2>
+      <p class="text-muted">Complete los datos para registrar la recepción en el stock.</p>
+    </div>
+    <button type="button" class="btn btn-outline-secondary" (click)="volver()">
+      Volver a Stock
+    </button>
+  </div>
+  
   <form [formGroup]="recepcionForm" (ngSubmit)="onSubmit()" novalidate>
+    <div *ngIf="mensajeError" class="alert alert-danger" role="alert">
+      {{ mensajeError }}
+    </div>
+
     <div class="row g-3">
       <div class="col-md-6">
-        <label class="form-label">Nombre *</label>
-        <input type="text" class="form-control" formControlName="marca">
+        <label class="form-label">Nombre del insumo *</label>
+        <input type="text" class="form-control" formControlName="nombre" placeholder="Ej. Cable HDMI 2m">
       </div>
       <div class="col-md-6">
         <label class="form-label">Marca *</label>
-        <input type="text" class="form-control" formControlName="marca">
-      </div>
-
-      <div class="col-md-6">
-        <label class="form-label">Equipo </label>
-        <input type="text" class="form-control" formControlName="equipo">
+        <input type="text" class="form-control" formControlName="marca" placeholder="Ej. Marca X">
       </div>
 
       <div class="col-12">
-        <label class="form-label">Detalles *</label>
-        <textarea class="form-control" rows="2" formControlName="detalles"></textarea>
+        <label class="form-label">Detalles / Descripción *</label>
+        <textarea class="form-control" rows="2" formControlName="detalles" placeholder="Descripción del producto"></textarea>
       </div>
 
       <div class="col-md-4">
         <label class="form-label">Cantidad *</label>
         <input type="number" class="form-control" formControlName="cantidad" min="1">
       </div>
-
-      <div class="col-md-8">
-        <label class="form-label">Proveedor *</label>
-        <input type="text" class="form-control" formControlName="proveedor">
+      <div class="col-md-4">
+        <label class="form-label">Precio total *</label>
+        <input type="number" class="form-control" formControlName="precioTotal" min="0" step="0.01" placeholder="0.00">
+        <small class="text-muted">Precio total con IVA incluido.</small>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Fecha de compra *</label>
+        <input type="date" class="form-control" formControlName="fechaCompra">
       </div>
 
       <div class="col-md-6">
-        <label class="form-label">Imagen</label>
-        <input type="file" class="form-control" (change)="onImagenChange($event)" accept="image/*">
+        <label class="form-label">Equipo (opcional)</label>
+        <input type="text" class="form-control" formControlName="equipo" placeholder="Ej. Monitores">
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label d-block">Tipo de insumo *</label>
+        <div class="form-check form-check-inline">
+          <input
+            class="form-check-input"
+            type="radio"
+            id="tipoOriginal"
+            value="Original"
+            formControlName="tipoInsumo">
+          <label class="form-check-label" for="tipoOriginal">Original</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input
+            class="form-check-input"
+            type="radio"
+            id="tipoCompatible"
+            value="Compatible"
+            formControlName="tipoInsumo">
+          <label class="form-check-label" for="tipoCompatible">Compatible</label>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Proveedor *</label>
+        <input type="text" class="form-control" formControlName="proveedor" placeholder="Nombre del proveedor">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Contacto del proveedor</label>
+        <input type="text" class="form-control" formControlName="contacto" placeholder="Teléfono o email (si es nuevo se guarda)">
+        <small class="text-muted">Si el proveedor no existe, se creará con este contacto.</small>
       </div>
 
       <div class="col-md-6">
@@ -50,9 +92,7 @@
             value="licitatoria"
             formControlName="origen"
             (change)="onOrigenChange()">
-          <label class="form-check-label" for="origenLicitatoria">
-            Compra licitatoria
-          </label>
+          <label class="form-check-label" for="origenLicitatoria">Compra licitatoria</label>
         </div>
         <div class="form-check form-check-inline">
           <input
@@ -62,15 +102,18 @@
             value="fondo_rotatorio"
             formControlName="origen"
             (change)="onOrigenChange()">
-          <label class="form-check-label" for="origenFondo">
-            Fondo rotatorio
-          </label>
+          <label class="form-check-label" for="origenFondo">Fondo rotatorio</label>
         </div>
       </div>
 
       <div class="col-12" *ngIf="recepcionForm.get('origen')?.value === 'licitatoria'">
-        <label class="form-label">Detalle de la compra licitatoria *</label>
-        <textarea class="form-control" rows="2" formControlName="detalleLicitacion"></textarea>
+        <label class="form-label">Número / detalle de la compra licitatoria *</label>
+        <textarea class="form-control" rows="2" formControlName="detalleLicitacion" placeholder="Número o referencia"></textarea>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Imagen (opcional)</label>
+        <input type="file" class="form-control" (change)="onImagenChange($event)" accept="image/*">
       </div>
     </div>
 
@@ -78,16 +121,15 @@
       <div *ngIf="qrData" class="qr-preview">
         <label class="form-label d-block">Contenido para código QR</label>
         <textarea class="form-control qr-text" rows="3" readonly>{{ qrData }}</textarea>
-        <small class="text-muted">
-          Este es el texto que se codificará en el código QR para pegar en el insumo.
-        </small>
+        <small class="text-muted">Este es el texto que se codificará en el código QR para pegar en el insumo.</small>
       </div>
       <div class="ms-auto d-flex gap-2">
-        <button type="button" class="btn btn-outline-secondary" (click)="cancelar()">Cancelar</button>
-        <button type="button" class="btn btn-outline-primary" (click)="generarQR()">Generar código QR</button>
-        <button type="submit" class="btn btn-primary">Guardar recepción</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="cancelar()" [disabled]="guardando">Cancelar</button>
+        <button type="button" class="btn btn-outline-primary" (click)="generarQR()" [disabled]="guardando">Generar código QR</button>
+        <button type="submit" class="btn btn-primary" [disabled]="guardando">
+          {{ guardando ? 'Guardando...' : 'Guardar recepción' }}
+        </button>
       </div>
     </div>
   </form>
 </div>
-

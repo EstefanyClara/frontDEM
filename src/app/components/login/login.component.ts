@@ -55,7 +55,7 @@ export class LoginComponent {
             this.authService.loadingSubject.next(false);
             localStorage.setItem('token', data.token);
             console.log('Inicio de sesión exitoso');
-            this.router.navigate(['/stock']);
+            this.router.navigate(['/novedades']);
         })
         .catch(error => {
             this.authService.loadingSubject.next(false);

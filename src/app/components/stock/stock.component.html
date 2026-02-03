@@ -12,7 +12,7 @@
     <strong>Alerta de stock bajo:</strong>
     <ul class="mb-0">
       <li *ngFor="let alerta of alertasBajoStock">
-        {{ alerta.codigo }} - {{ alerta.marca }} (stock restante: {{ alerta.stockRestante }})
+        {{ alerta.id }} - {{ alerta.insumo.marca }} (stock restante: {{ alerta.stockActual }})
       </li>
     </ul>
   </div>
@@ -52,12 +52,23 @@
     </div>
 
     <div class="col-12 col-md-6 col-lg-4">
-      <button class="stock-button productos" (click)="onProductos()">
+      <button class="stock-button insumos" (click)="onInsumos()">
         <span class="material-symbols-outlined stock-icon">
           category
         </span>
         <span class="stock-text">
-          PRODUCTOS
+          INSUMOS
+        </span>
+      </button>
+    </div>
+
+    <div class="col-12 col-md-6 col-lg-4">
+      <button class="stock-button proveedores" (click)="onProveedores()">
+        <span class="material-symbols-outlined stock-icon">
+          person
+        </span>
+        <span class="stock-text">
+          PROVEEDORES
         </span>
       </button>
     </div>
@@ -74,4 +85,3 @@
     </div>
   </div>
 </div>
-

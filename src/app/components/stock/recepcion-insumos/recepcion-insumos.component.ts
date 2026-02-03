@@ -3,6 +3,12 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RouterModule, Router } from '@angular/router';
 import { NavBarComponent } from '../../nav-bar/nav-bar.component';
+import {
+  RecepcionInsumosService,
+  Proveedor,
+  InsumoBD
+} from '../../../services/stock/recepcion-insumos.service';
+import { switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-recepcion-insumos',
@@ -15,18 +21,34 @@ export class RecepcionInsumosComponent {
   recepcionForm: FormGroup;
   submitted = false;
   qrData: string | null = null;
+  guardando = false;
+  mensajeError: string | null = null;
 
-  constructor(private fb: FormBuilder, private router: Router) {
+  constructor(
+    private fb: FormBuilder,
+    private router: Router,
+    private recepcionService: RecepcionInsumosService
+  ) {
     this.recepcionForm = this.fb.group({
-      // Id se genera automáticamente al enviar
+      nombre: ['', Validators.required],
       marca: ['', Validators.required],
       detalles: ['', Validators.required],
       cantidad: [null, [Validators.required, Validators.min(1)]],
+      precioTotal: [null, [Validators.required, Validators.min(0)]],
+      fechaCompra: [this.fechaHoy(), Validators.required],
       proveedor: ['', Validators.required],
+      contacto: [''], // para crear proveedor si no existe
+      equipo: [''],
       imagen: [null],
-      origen: ['licitatoria', Validators.required], // 'licitatoria' | 'fondo_rotatorio'
+      tipoInsumo: ['Original', Validators.required], // Original | Compatible
+      origen: ['licitatoria', Validators.required], // licitatoria -> Licitación, fondo_rotatorio -> Fondo Rotatorio
       detalleLicitacion: ['']
     });
+  }
+
+  private fechaHoy(): string {
+    const d = new Date();
+    return d.toISOString().slice(0, 10);
   }
 
   onImagenChange(event: Event): void {
@@ -51,26 +73,86 @@ export class RecepcionInsumosComponent {
 
   onSubmit(): void {
     this.submitted = true;
+    this.mensajeError = null;
     if (this.recepcionForm.invalid) {
       return;
     }
 
-    const autoId = crypto.randomUUID ? crypto.randomUUID() : Date.now().toString();
-
     const formValue = this.recepcionForm.value;
-    const payload = {
-      id: autoId,
-      ...formValue
-    };
+    const nombreProveedor = (formValue.proveedor || '').trim();
+    const contacto = (formValue.contacto || '').trim();
+    const nombreInsumo = (formValue.nombre || '').trim();
+    const marca = (formValue.marca || '').trim();
+    const detalles = (formValue.detalles || '').trim();
+    const cantidad = Number(formValue.cantidad);
+    const precioTotal = Number(formValue.precioTotal);
+    const fechaCompra = formValue.fechaCompra;
+    const tipoInsumo = formValue.tipoInsumo === 'Compatible' ? 'Compatible' : 'Original';
+    const tipoCompra = formValue.origen === 'licitatoria' ? 'Licitación' : 'Fondo Rotatorio';
+    const numeroCompra = formValue.origen === 'licitatoria' ? (formValue.detalleLicitacion || '').trim() : undefined;
 
-    // Aquí luego se conectará a la API / base de datos
-    console.log('Recepción de insumos enviada', payload);
+    this.guardando = true;
 
-    // De momento solo reseteamos y volvemos a stock
-    this.recepcionForm.reset({ origen: 'licitatoria' });
-    this.submitted = false;
-    this.qrData = null;
-    this.router.navigate(['/stock']);
+    this.recepcionService
+      .obtenerOCrearProveedor(nombreProveedor, contacto)
+      .pipe(
+        switchMap((proveedor: Proveedor) => {
+          if (!proveedor || !proveedor.id) {
+            throw new Error('No se pudo obtener o crear el proveedor.');
+          }
+          return this.recepcionService.buscarInsumoPorNombre(nombreInsumo).pipe(
+            switchMap((insumo: InsumoBD | null) => {
+              if (insumo) {
+                return this.recepcionService.registrarCompra({
+                  insumo_id: insumo.id,
+                  proveedor_id: proveedor.id,
+                  fecha_compra: fechaCompra,
+                  cantidad,
+                  precio_total: precioTotal,
+                  tipo_origen: tipoInsumo as 'Original' | 'Compatible',
+                  tipo_compra: tipoCompra as 'Licitación' | 'Fondo Rotatorio',
+                  numero_compra: numeroCompra
+                });
+              }
+              return this.recepcionService.crearInsumo({
+                nombre: nombreInsumo,
+                marca: marca || undefined,
+                descripcion: detalles || undefined
+              }).pipe(
+                switchMap((nuevo: InsumoBD) =>
+                  this.recepcionService.registrarCompra({
+                    insumo_id: nuevo.id,
+                    proveedor_id: proveedor.id,
+                    fecha_compra: fechaCompra,
+                    cantidad,
+                    precio_total: precioTotal,
+                    tipo_origen: tipoInsumo as 'Original' | 'Compatible',
+                    tipo_compra: tipoCompra as 'Licitación' | 'Fondo Rotatorio',
+                    numero_compra: numeroCompra
+                  })
+                )
+              );
+            })
+          );
+        })
+      )
+      .subscribe({
+        next: () => {
+          this.guardando = false;
+          this.recepcionForm.reset({
+            origen: 'licitatoria',
+            tipoInsumo: 'Original',
+            fechaCompra: this.fechaHoy()
+          });
+          this.submitted = false;
+          this.qrData = null;
+          this.router.navigate(['/stock']);
+        },
+        error: (err) => {
+          this.guardando = false;
+          this.mensajeError = err?.error?.message || err?.message || 'Error al guardar la recepción.';
+        }
+      });
   }
 
   generarQR(): void {
@@ -78,12 +160,9 @@ export class RecepcionInsumosComponent {
     if (this.recepcionForm.invalid) {
       return;
     }
-
     const formValue = this.recepcionForm.value;
-
-    // Estructura de datos que irá dentro del QR (texto plano)
-    // En el futuro se puede cambiar el formato (JSON, URL, etc.)
     const qrPayload = {
+      nombre: formValue.nombre,
       marca: formValue.marca,
       detalles: formValue.detalles,
       cantidad: formValue.cantidad,
@@ -92,13 +171,13 @@ export class RecepcionInsumosComponent {
       origen: formValue.origen,
       detalleLicitacion: formValue.origen === 'licitatoria' ? formValue.detalleLicitacion : null
     };
-
     this.qrData = JSON.stringify(qrPayload);
-    console.log('Contenido para código QR:', this.qrData);
   }
 
   cancelar(): void {
     this.router.navigate(['/stock']);
   }
+  volver(): void {
+    this.router.navigate(['/stock']);
+  }
 }
-
