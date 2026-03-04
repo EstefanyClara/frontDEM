@@ -8,5 +8,7 @@ export interface Insumo {
     stock_actual: number;
     stock_minimo: number;
     imagen: string;
-    proveedor: string; proveedores?: Proveedor[];
+    proveedor: string;
+    proveedores?: Proveedor[];
+    codigo_arce?: string;
 }

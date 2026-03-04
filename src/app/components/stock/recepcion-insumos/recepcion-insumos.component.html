@@ -10,63 +10,84 @@
       Volver a Stock
     </button>
   </div>
-  
+
   <form [formGroup]="recepcionForm" (ngSubmit)="onSubmit()" novalidate>
     <div *ngIf="mensajeError" class="alert alert-danger" role="alert">
       {{ mensajeError }}
     </div>
-
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        <label class="form-label">Código Interno (ID)</label>
+        <input type="text" class="form-control" formControlName="codigo" (blur)="buscarInsumoPorCodigo()"
+          placeholder="Escanea o ingresa el ID interno">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Código ARCE</label>
+        <input type="text" class="form-control" formControlName="codigo_arce" placeholder="Ingrese Código ARCE">
+        <small class="text-muted">Si el insumo ya existe, este campo no se podrá modificar.</small>
+      </div>
+    </div>
     <div class="row g-3">
       <div class="col-md-6">
         <label class="form-label">Nombre del insumo *</label>
-        <input type="text" class="form-control" formControlName="nombre" placeholder="Ej. Cable HDMI 2m">
+        <input type="text" id="nombre" formControlName="nombre" class="form-control" placeholder="Ej. Cable ECG">
+        <div
+          *ngIf="recepcionForm.get('nombre')?.invalid && (recepcionForm.get('nombre')?.dirty || recepcionForm.get('nombre')?.touched)"
+          class="text-danger">
+          El nombre es requerido.
+        </div>
       </div>
       <div class="col-md-6">
         <label class="form-label">Marca *</label>
-        <input type="text" class="form-control" formControlName="marca" placeholder="Ej. Marca X">
+        <input type="text" id="marca" formControlName="marca" class="form-control"
+          placeholder="Ej. Marca General Electric">
+        <div
+          *ngIf="recepcionForm.get('marca')?.invalid && (recepcionForm.get('marca')?.dirty || recepcionForm.get('marca')?.touched)"
+          class="text-danger">
+          La marca es requerida.
+        </div>
       </div>
 
       <div class="col-12">
-        <label class="form-label">Detalles / Descripción *</label>
-        <textarea class="form-control" rows="2" formControlName="detalles" placeholder="Descripción del producto"></textarea>
+        <label class="form-label">Descripción</label>
+        <textarea class="form-control" id="descripcion" rows="2" formControlName="descripcion"
+          placeholder="Descripción del producto"></textarea>
       </div>
 
       <div class="col-md-4">
         <label class="form-label">Cantidad *</label>
-        <input type="number" class="form-control" formControlName="cantidad" min="1">
+        <input type="number" id="cantidad" class="form-control" formControlName="cantidad" min="1">
+        <div
+          *ngIf="recepcionForm.get('cantidad')?.invalid && (recepcionForm.get('cantidad')?.dirty || recepcionForm.get('cantidad')?.touched)"
+          class="text-danger">
+          La cantidad es requerida.
+        </div>
       </div>
       <div class="col-md-4">
-        <label class="form-label">Precio total *</label>
-        <input type="number" class="form-control" formControlName="precioTotal" min="0" step="0.01" placeholder="0.00">
-        <small class="text-muted">Precio total con IVA incluido.</small>
-      </div>
-      <div class="col-md-4">
-        <label class="form-label">Fecha de compra *</label>
-        <input type="date" class="form-control" formControlName="fechaCompra">
+        <label class="form-label">Precio unitario *</label>
+        <input type="number" id="precioUnitario" class="form-control" formControlName="precioUnitario" min="0"
+          step="0.01" placeholder="0.00">
+        <small class="text-muted">Precio unitario con IVA incluido.</small>
+        <div
+          *ngIf="recepcionForm.get('precioUnitario')?.invalid && (recepcionForm.get('precioUnitario')?.dirty || recepcionForm.get('precioUnitario')?.touched)"
+          class="text-danger">
+          El precio unitario es requerido.
+        </div>
       </div>
 
       <div class="col-md-6">
         <label class="form-label">Equipo (opcional)</label>
-        <input type="text" class="form-control" formControlName="equipo" placeholder="Ej. Monitores">
+        <input type="text" id="equipo" class="form-control" formControlName="equipo" placeholder="Ej. Monitores">
       </div>
 
       <div class="col-md-6">
         <label class="form-label d-block">Tipo de insumo *</label>
         <div class="form-check form-check-inline">
-          <input
-            class="form-check-input"
-            type="radio"
-            id="tipoOriginal"
-            value="Original"
-            formControlName="tipoInsumo">
+          <input class="form-check-input" type="radio" id="tipoOriginal" value="Original" formControlName="tipoInsumo">
           <label class="form-check-label" for="tipoOriginal">Original</label>
         </div>
         <div class="form-check form-check-inline">
-          <input
-            class="form-check-input"
-            type="radio"
-            id="tipoCompatible"
-            value="Compatible"
+          <input class="form-check-input" type="radio" id="tipoCompatible" value="Compatible"
             formControlName="tipoInsumo">
           <label class="form-check-label" for="tipoCompatible">Compatible</label>
         </div>
@@ -74,33 +95,25 @@
 
       <div class="col-md-6">
         <label class="form-label">Proveedor *</label>
-        <input type="text" class="form-control" formControlName="proveedor" placeholder="Nombre del proveedor">
+        <input type="text" id="proveedor" class="form-control" formControlName="proveedor"
+          placeholder="Nombre del proveedor">
       </div>
       <div class="col-md-6">
         <label class="form-label">Contacto del proveedor</label>
-        <input type="text" class="form-control" formControlName="contacto" placeholder="Teléfono o email (si es nuevo se guarda)">
+        <input type="text" id="contacto" class="form-control" formControlName="contacto"
+          placeholder="Teléfono o email (si es nuevo se guarda)">
         <small class="text-muted">Si el proveedor no existe, se creará con este contacto.</small>
       </div>
 
       <div class="col-md-6">
         <label class="form-label d-block">Origen de la compra *</label>
         <div class="form-check form-check-inline">
-          <input
-            class="form-check-input"
-            type="radio"
-            id="origenLicitatoria"
-            value="licitatoria"
-            formControlName="origen"
-            (change)="onOrigenChange()">
+          <input class="form-check-input" type="radio" id="origenLicitatoria" value="licitatoria"
+            formControlName="origen" (change)="onOrigenChange()">
           <label class="form-check-label" for="origenLicitatoria">Compra licitatoria</label>
         </div>
         <div class="form-check form-check-inline">
-          <input
-            class="form-check-input"
-            type="radio"
-            id="origenFondo"
-            value="fondo_rotatorio"
-            formControlName="origen"
+          <input class="form-check-input" type="radio" id="origenFondo" value="fondo_rotatorio" formControlName="origen"
             (change)="onOrigenChange()">
           <label class="form-check-label" for="origenFondo">Fondo rotatorio</label>
         </div>
@@ -108,12 +121,20 @@
 
       <div class="col-12" *ngIf="recepcionForm.get('origen')?.value === 'licitatoria'">
         <label class="form-label">Número / detalle de la compra licitatoria *</label>
-        <textarea class="form-control" rows="2" formControlName="detalleLicitacion" placeholder="Número o referencia"></textarea>
+        <textarea class="form-control" rows="2" formControlName="detalleLicitacion"
+          placeholder="Número o referencia"></textarea>
+        <div
+          *ngIf="recepcionForm.get('detalleLicitacion')?.invalid && (recepcionForm.get('detalleLicitacion')?.dirty || recepcionForm.get('detalleLicitacion')?.touched)"
+          class="text-danger">
+          El número de compra es obligatorio para licitaciones.
+        </div>
       </div>
 
       <div class="col-md-6">
         <label class="form-label">Imagen (opcional)</label>
-        <input type="file" class="form-control" (change)="onImagenChange($event)" accept="image/*">
+        <input type="file" class="form-control" (change)="onImagenChange($event)" accept="image/*"
+          [disabled]="imagenDeshabilitada">
+        <small *ngIf="imagenDeshabilitada" class="text-muted">Este insumo ya tiene una imagen asociada.</small>
       </div>
     </div>
 
@@ -124,8 +145,8 @@
         <small class="text-muted">Este es el texto que se codificará en el código QR para pegar en el insumo.</small>
       </div>
       <div class="ms-auto d-flex gap-2">
-        <button type="button" class="btn btn-outline-secondary" (click)="cancelar()" [disabled]="guardando">Cancelar</button>
-        <button type="button" class="btn btn-outline-primary" (click)="generarQR()" [disabled]="guardando">Generar código QR</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="cancelar()"
+          [disabled]="guardando">Cancelar</button>
         <button type="submit" class="btn btn-primary" [disabled]="guardando">
           {{ guardando ? 'Guardando...' : 'Guardar recepción' }}
         </button>

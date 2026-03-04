@@ -8,80 +8,170 @@
     <p class="text-muted">Seleccione una operación de stock para continuar</p>
   </div>
 
-  <div *ngIf="alertasBajoStock.length" class="alert alert-warning" role="alert">
-    <strong>Alerta de stock bajo:</strong>
-    <ul class="mb-0">
-      <li *ngFor="let alerta of alertasBajoStock">
-        {{ alerta.id }} - {{ alerta.insumo.marca }} (stock restante: {{ alerta.stockActual }})
-      </li>
-    </ul>
+  <div class="row align-items-start">
+    <!-- Botones de Acción (Izquierda) -->
+    <div class="col-lg-9 order-2 order-lg-1 mt-5">
+      <div class="row g-4 justify-content-center">
+        <div class="col-12 col-md-6 col-lg-4">
+          <button class="stock-button recepcion" (click)="onRecepcionInsumos()">
+            <span class="material-symbols-outlined stock-icon">
+              inventory_2
+            </span>
+            <span class="stock-text">
+              RECEPCIÓN DE INSUMOS
+            </span>
+          </button>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+          <button class="stock-button salida" (click)="onSalidaInsumos()">
+            <span class="material-symbols-outlined stock-icon">
+              outbound
+            </span>
+            <span class="stock-text">
+              SALIDA INSUMOS
+            </span>
+          </button>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+          <button class="stock-button pedidos" (click)="onPedidosInternos()">
+            <span class="material-symbols-outlined stock-icon">
+              assignment
+            </span>
+            <span class="stock-text">
+              PEDIDOS INTERNOS
+            </span>
+          </button>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+          <button class="stock-button insumos" (click)="onInsumos()">
+            <span class="material-symbols-outlined stock-icon">
+              category
+            </span>
+            <span class="stock-text">
+              INSUMOS
+            </span>
+          </button>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+          <button class="stock-button proveedores" (click)="onProveedores()">
+            <span class="material-symbols-outlined stock-icon">
+              person
+            </span>
+            <span class="stock-text">
+              PROVEEDORES
+            </span>
+          </button>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+          <button class="stock-button importar" (click)="onImportarExcel()">
+            <span class="material-symbols-outlined stock-icon">
+              file_upload
+            </span>
+            <span class="stock-text">
+              IMPORTAR A EXCEL
+            </span>
+          </button>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4" *ngIf="usuarioEsAdmin">
+          <button class="stock-button ajuste" (click)="onAjusteStock()">
+            <span class="material-symbols-outlined stock-icon">
+              tune
+            </span>
+            <span class="stock-text">
+              AJUSTE DE STOCK
+            </span>
+          </button>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+          <button class="stock-button historial" (click)="onHistorial()">
+            <span class="material-symbols-outlined stock-icon">
+              history
+            </span>
+            <span class="stock-text">
+              HISTORIAL
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alertas (Derecha) -->
+    <div class="col-lg-3 order-1 order-lg-2 mb-4 mb-lg-0">
+      <div class="sticky-top" style="top: 20px; z-index: 100;">
+        <h5 class="mb-3 text-center" [ngClass]="alertasBajoStock.length ? 'text-danger' : 'text-success'">
+          <i class="bi"
+            [ngClass]="alertasBajoStock.length ? 'bi-exclamation-triangle-fill' : 'bi-check-circle-fill'"></i>
+          Alertas de Stock
+        </h5>
+
+        <!-- Listado de Alertas -->
+        <ul *ngIf="alertasBajoStock.length > 0" class="list-unstyled">
+          <li *ngFor="let alerta of alertasBajoStock" class="p-2 mb-2 rounded shadow-sm border cursor-pointer"
+            (dblclick)="abrirModal(alerta.insumo)" [ngClass]="{
+                'bg-danger text-white border-danger': alerta.stockActual < 5,
+                'bg-warning text-dark border-warning': alerta.stockActual >= 5 && alerta.stockActual <= 10
+              }">
+            <div class="d-flex justify-content-between align-items-center">
+              <strong>{{ alerta.insumo.nombre }}</strong>
+              <span class="badge bg-white text-dark rounded-pill">{{ alerta.stockActual }}</span>
+            </div>
+            <small class="d-block">{{ alerta.insumo.marca }}</small>
+            <small *ngIf="alerta.stockActual < 5" class="d-block mt-1 opacity-75">Crítico (ID: {{ alerta.id }})</small>
+            <small *ngIf="alerta.stockActual >= 5" class="d-block mt-1 opacity-75">Bajo (ID: {{ alerta.id }})</small>
+          </li>
+        </ul>
+
+        <!-- Mensaje de Stock OK -->
+        <div *ngIf="alertasBajoStock.length === 0" class="alert alert-success text-center shadow-sm">
+          <i class="bi bi-shield-check display-4 d-block mb-2"></i>
+          <strong>¡Todo en orden!</strong>
+          <p class="mb-0 small">No hay insumos con bajo stock.</p>
+        </div>
+
+        <div *ngIf="alertasBajoStock.length > 0" class="text-muted small mt-2 text-center">
+          <i class="bi bi-info-circle me-1"></i> Doble click para ver detalle
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div class="row g-4 justify-content-center">
-    <div class="col-12 col-md-6 col-lg-4">
-      <button class="stock-button recepcion" (click)="onRecepcionInsumos()">
-        <span class="material-symbols-outlined stock-icon">
-          inventory_2
-        </span>
-        <span class="stock-text">
-          RECEPCIÓN DE INSUMOS
-        </span>
-      </button>
-    </div>
-
-    <div class="col-12 col-md-6 col-lg-4">
-      <button class="stock-button salida" (click)="onSalidaInsumos()">
-        <span class="material-symbols-outlined stock-icon">
-          outbound
-        </span>
-        <span class="stock-text">
-          SALIDA INSUMOS
-        </span>
-      </button>
-    </div>
-
-    <div class="col-12 col-md-6 col-lg-4">
-      <button class="stock-button pedidos" (click)="onPedidosInternos()">
-        <span class="material-symbols-outlined stock-icon">
-          assignment
-        </span>
-        <span class="stock-text">
-          PEDIDOS INTERNOS
-        </span>
-      </button>
-    </div>
-
-    <div class="col-12 col-md-6 col-lg-4">
-      <button class="stock-button insumos" (click)="onInsumos()">
-        <span class="material-symbols-outlined stock-icon">
-          category
-        </span>
-        <span class="stock-text">
-          INSUMOS
-        </span>
-      </button>
-    </div>
-
-    <div class="col-12 col-md-6 col-lg-4">
-      <button class="stock-button proveedores" (click)="onProveedores()">
-        <span class="material-symbols-outlined stock-icon">
-          person
-        </span>
-        <span class="stock-text">
-          PROVEEDORES
-        </span>
-      </button>
-    </div>
-
-    <div class="col-12 col-md-6 col-lg-4">
-      <button class="stock-button importar" (click)="onImportarExcel()">
-        <span class="material-symbols-outlined stock-icon">
-          file_upload
-        </span>
-        <span class="stock-text">
-          IMPORTAR A EXCEL
-        </span>
-      </button>
+  <!-- Modal Detalle Insumo -->
+  <div class="modal fade show d-block" *ngIf="mostrarModal" tabindex="-1" role="dialog"
+    style="background-color: rgba(0,0,0,0.5);">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">{{ insumoSeleccionado?.nombre }}</h5>
+          <button type="button" class="btn-close" (click)="cerrarModal()"></button>
+        </div>
+        <div class="modal-body" *ngIf="insumoSeleccionado">
+          <div class="text-center mb-3">
+            <div class="d-flex align-items-center justify-content-center bg-light rounded border mx-auto"
+              style="height: 200px; width: 200px; overflow: hidden;">
+              <img *ngIf="insumoSeleccionado.imagen" [src]="insumoSeleccionado.imagen" alt="Imagen del insumo"
+                class="img-fluid" style="max-height: 100%;" (error)="insumoSeleccionado.imagen = ''">
+              <div *ngIf="!insumoSeleccionado.imagen" class="text-muted">
+                <span class="material-symbols-outlined" style="font-size: 64px;">image_not_supported</span>
+              </div>
+            </div>
+          </div>
+          <p><strong>Marca:</strong> {{ insumoSeleccionado.marca }}</p>
+          <p><strong>Descripción:</strong> {{ insumoSeleccionado.descripcion || 'Sin descripción' }}</p>
+          <p><strong>Stock Actual:</strong> <span class="badge bg-primary rounded-pill">{{
+              insumoSeleccionado.stock_actual }}</span></p>
+          <p><strong>Stock Mínimo:</strong> {{ insumoSeleccionado.stock_minimo }}</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="cerrarModal()">Cerrar</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>

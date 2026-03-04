@@ -49,26 +49,40 @@
 
 /* Colores específicos por tipo de acción */
 .stock-button.recepcion .stock-icon {
-  color: #198754; /* verde */
+  color: #198754;
+  /* verde */
 }
 
 .stock-button.salida .stock-icon {
-  color: #dc3545; /* rojo */
+  color: #dc3545;
+  /* rojo */
 }
 
 .stock-button.pedidos .stock-icon {
-  color: #0d6efd; /* azul */
+  color: #0d6efd;
+  /* azul */
 }
 
 .stock-button.productos .stock-icon {
-  color: #fd7e14; /* naranja */
+  color: #fd7e14;
+  /* naranja */
 }
 
 .stock-button.proveedores .stock-icon {
-  color: #0dcaf0; /* info */
+  color: #0dcaf0;
+  /* info */
 }
 
 .stock-button.importar .stock-icon {
-  color: #6f42c1; /* violeta */
+  color: #6f42c1;
+  /* violeta */
 }
 
+.stock-button.ajuste .stock-icon {
+  color: #20c997;
+  /* teal */
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}

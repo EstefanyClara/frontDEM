@@ -21,6 +21,11 @@ import { RecepcionInsumosComponent } from './components/stock/recepcion-insumos/
 import { SalidaInsumosComponent } from './components/stock/salida-insumos/salida-insumos.component';
 import { PedidosInternosComponent } from './components/stock/pedidos-internos/pedidos-internos.component';
 import { InsumosComponent } from './components/stock/insumos/insumos.component';
+import { ProveedoresComponent } from './components/stock/proveedores/proveedores.component';
+import { ProveedorHistorialComponent } from './components/stock/proveedores/proveedor-historial/proveedor-historial.component';
+import { AjusteStockComponent } from './components/stock/ajuste-stock/ajuste-stock.component';
+import { StockHistorialComponent } from './components/stock/stock-historial/stock-historial.component';
+
 export const routes: Routes = [
   { path: 'novedades', component: NovedadesComponent, canActivate: [AuthGuard] },
   { path: 'novedadForm', component: NovedadFormComponent },
@@ -40,6 +45,10 @@ export const routes: Routes = [
   { path: 'stock/salida', component: SalidaInsumosComponent, canActivate: [AuthGuard] },
   { path: 'stock/pedidos-internos', component: PedidosInternosComponent, canActivate: [AuthGuard] },
   { path: 'stock/insumos', component: InsumosComponent, canActivate: [AuthGuard] },
+  { path: 'stock/proveedores', component: ProveedoresComponent, canActivate: [AuthGuard] },
+  { path: 'stock/proveedores/:id', component: ProveedorHistorialComponent, canActivate: [AuthGuard] },
+  { path: 'stock/ajuste', component: AjusteStockComponent, canActivate: [AuthGuard] },
+  { path: 'stock/historial', component: StockHistorialComponent, canActivate: [AuthGuard] },
   { path: 'mantenimientos/nuevo', component: MantenimientoFormComponent, canActivate: [AuthGuard] },
   {
     path: 'mantenimientos/editar/:id',

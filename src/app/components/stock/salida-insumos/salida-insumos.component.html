@@ -11,50 +11,141 @@
     </button>
   </div>
 
-  <p class="text-muted">Busque el insumo y registre la salida para descontar del stock.</p>
-
   <form [formGroup]="salidaForm" novalidate>
     <div class="row g-3">
-      <div class="col-md-6">
-        <label class="form-label">Buscar por marca o código *</label>
+      <!-- Sección de Búsqueda -->
+      <div class="col-md-12">
+        <label class="form-label">Buscar por nombre, marca o código *</label>
         <div class="input-group">
           <input type="text" class="form-control" formControlName="terminoBusqueda"
-            placeholder="Ej: COD-123 o marca del cable">
-          <button type="button" class="btn btn-outline-primary" (click)="buscarInsumo()">Buscar</button>
+            placeholder="Ej: 123, 'Cable', 'Philips'..." (keydown.enter)="$event.preventDefault(); buscarInsumo()">
+          <button type="button" class="btn btn-primary" (click)="buscarInsumo()">Buscar</button>
         </div>
         <div *ngIf="mensajeErrorBusqueda" class="text-danger small mt-1">
           {{ mensajeErrorBusqueda }}
         </div>
       </div>
 
-      <div class="col-md-6" *ngIf="insumoEncontrado">
-        <div class="insumo-resumen">
-          <h6>Insumo encontrado</h6>
-          <p class="mb-1"><strong>Código:</strong> {{ insumoEncontrado.id }}</p>
-          <p class="mb-1"><strong>Marca:</strong> {{ insumoEncontrado.marca}}</p>
-          <p class="mb-1"><strong>Detalles:</strong> {{ insumoEncontrado.descripcion }}</p>
-          <p class="mb-0"><strong>Stock actual (demo):</strong> {{ insumoEncontrado.stock_actual }}</p>
+      <!-- Lista de Resultados (si hay múltiples) -->
+      <div class="col-12" *ngIf="resultadosBusqueda.length > 0 && !insumoEncontrado">
+        <div class="card">
+          <div class="card-header bg-light">Resultados de búsqueda</div>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nombre</th>
+                  <th>Marca</th>
+                  <th>Stock</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of resultadosBusqueda">
+                  <td>{{ item.id }}</td>
+                  <td>{{ item.nombre }}</td>
+                  <td>{{ item.marca }}</td>
+                  <td>{{ item.stock_actual }}</td>
+                  <td>
+                    <button class="btn btn-sm btn-outline-primary" (click)="seleccionarInsumo(item)">
+                      Seleccionar
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
-      <div class="col-md-6">
-        <label class="form-label">Servicio *</label>
-        <input type="text" class="form-control" formControlName="servicio"
-          placeholder="Servicio/sector que recibe el insumo">
+      <!-- Detalle del Insumo Seleccionado -->
+      <div class="col-12" *ngIf="insumoEncontrado">
+        <div class="card border-primary">
+          <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <span class="h6 mb-0">Insumo Seleccionado</span>
+            <button class="btn btn-sm btn-light" (click)="insumoEncontrado = null">Cambiar</button>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-8">
+                <div class="row mb-2">
+                  <div class="col-sm-3 fw-bold">Nombre:</div>
+                  <div class="col-sm-9">{{ insumoEncontrado.nombre }}</div>
+                </div>
+                <div class="row mb-2">
+                  <div class="col-sm-3 fw-bold">Marca:</div>
+                  <div class="col-sm-9">{{ insumoEncontrado.marca }}</div>
+                </div>
+                <div class="row mb-2">
+                  <div class="col-sm-3 fw-bold">Descripción:</div>
+                  <div class="col-sm-9">{{ insumoEncontrado.descripcion || '-' }}</div>
+                </div>
+                <div class="row mb-2">
+                  <div class="col-sm-3 fw-bold">ID:</div>
+                  <div class="col-sm-9">{{ insumoEncontrado.id }}</div>
+                </div>
+                <div class="row mb-2">
+                  <div class="col-sm-3 fw-bold">Stock Actual:</div>
+                  <div class="col-sm-9 fs-5 badge bg-info">{{ insumoEncontrado.stock_actual }}</div>
+                </div>
+              </div>
+              <div class="col-md-4 text-center">
+                <!-- Placeholder si no hay imagen (backend soporta imagen pero frontend puede no tener URL válida aún) -->
+                <div *ngIf="!insumoEncontrado.imagen" class="bg-light d-flex align-items-center justify-content-center"
+                  style="height: 150px; border: 1px dashed #ccc;">
+                  <span class="text-muted">Sin Imagen</span>
+                </div>
+                <!-- Si manejaras imágenes como base64 o url -->
+                <img *ngIf="insumoEncontrado.imagen" [src]="insumoEncontrado.imagen" class="img-fluid rounded"
+                  alt="Imagen del insumo" style="max-height: 200px;">
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="col-md-6">
+      <!-- Formulario de Salida (Solo visible si hay selección) -->
+      <div class="col-md-6" *ngIf="insumoEncontrado">
+        <label class="form-label">Servicio / Destino *</label>
+        <select class="form-select" formControlName="servicio"
+          [class.is-invalid]="submitted && salidaForm.get('servicio')?.errors">
+          <option value="" disabled selected>Seleccione un servicio...</option>
+          <option *ngFor="let s of servicios" [value]="s.id">{{ s.nombre }}</option>
+          <option value="OTRO">-- Otro (Especificar) --</option>
+        </select>
+        <div *ngIf="submitted && salidaForm.get('servicio')?.errors" class="invalid-feedback">
+          Debe seleccionar un servicio.
+        </div>
+      </div>
+
+      <div class="col-md-6" *ngIf="insumoEncontrado && mostrarOtroServicio">
+        <label class="form-label">Especifique el Servicio *</label>
+        <input type="text" class="form-control" formControlName="servicioNuevo" placeholder="Nombre del nuevo servicio">
+        <div *ngIf="submitted && salidaForm.get('servicioNuevo')?.errors" class="text-danger small">
+          Debe indicar el nombre.
+        </div>
+      </div>
+
+      <div class="col-md-6" *ngIf="insumoEncontrado">
         <label class="form-label">Cantidad a retirar *</label>
-        <input type="number" class="form-control" formControlName="cantidad" min="1">
+        <input type="number" class="form-control" formControlName="cantidad" min="1"
+          [max]="insumoEncontrado.stock_actual">
+        <div *ngIf="salidaForm.get('cantidad')?.hasError('max')" class="text-danger small">
+          No puede retirar más del stock actual.
+        </div>
       </div>
     </div>
 
-    <div class="mt-4 d-flex justify-content-end gap-2">
+    <!-- Botones de Acción -->
+    <div class="mt-4 d-flex justify-content-end gap-2" *ngIf="insumoEncontrado">
       <button type="button" class="btn btn-outline-secondary" (click)="cancelar()">Cancelar</button>
-      <button type="button" class="btn btn-outline-primary" (click)="generarReciboPDF()"
-        [disabled]="!insumoEncontrado">Generar recibo (PDF)</button>
-      <button type="button" class="btn btn-primary" (click)="confirmarSalida()" [disabled]="!insumoEncontrado">Confirmar
-        salida</button>
+      <button type="button" class="btn btn-success" (click)="generarReciboPDF()"
+        [disabled]="salidaForm.invalid || procesando">
+        <span *ngIf="procesando" class="spinner-border spinner-border-sm me-1"></span>
+        Generar Recibo (Descontar Stock)
+      </button>
+      <!-- Botón confirmar salida eliminado a pedido del usuario -->
     </div>
   </form>
 </div>

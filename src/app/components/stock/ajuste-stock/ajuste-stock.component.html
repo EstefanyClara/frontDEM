@@ -1,0 +1,72 @@
+<app-nav-bar></app-nav-bar>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-center mb-0">Ajuste de Stock</h2>
+        <button class="btn btn-secondary" routerLink="/stock">
+            <i class="bi bi-arrow-left me-2"></i>Volver
+        </button>
+    </div>
+
+    <!-- Mensajes de Alerta -->
+    <div *ngIf="mensaje" class="alert"
+        [ngClass]="{'alert-success': mensajeTipo === 'success', 'alert-danger': mensajeTipo === 'danger'}">
+        {{ mensaje }}
+    </div>
+
+    <!-- Buscador -->
+    <div class="card p-4 mb-4 shadow-sm" *ngIf="!insumoSeleccionado">
+        <h4>Buscar Insumo</h4>
+        <div class="input-group mb-3">
+            <input type="text" class="form-control" placeholder="Nombre, Marca o ID..." [(ngModel)]="busqueda"
+                (keyup.enter)="buscarInsumo()">
+            <button class="btn btn-primary" (click)="buscarInsumo()">Buscar</button>
+        </div>
+
+        <!-- Resultados de Búsqueda -->
+        <ul class="list-group" *ngIf="insumosEncontrados.length > 0">
+            <li class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                *ngFor="let insumo of insumosEncontrados" (click)="seleccionarInsumo(insumo)" style="cursor: pointer;">
+                <div>
+                    <strong>{{ insumo.nombre }}</strong> - {{ insumo.marca }} (ID: {{ insumo.id }})
+                </div>
+                <span class="badge bg-secondary">Stock: {{ insumo.stock_actual }}</span>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Formulario de Edición -->
+    <div class="card p-4 shadow mb-4" *ngIf="insumoSeleccionado">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4>Editando: {{ insumoSeleccionado.nombre }} ({{ insumoSeleccionado.marca }})</h4>
+            <button class="btn btn-outline-secondary btn-sm" (click)="cancelarSeleccion()">Cancelar</button>
+        </div>
+
+        <div class="row">
+            <!-- Stock -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Cantidad (Stock Actual)</label>
+                <input type="number" class="form-control" [(ngModel)]="nuevaCantidad">
+            </div>
+
+
+
+            <!-- Nueva Imagen (Opcional) -->
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Nueva Imagen (Opcional)</label>
+                <input type="file" class="form-control" (change)="onFileSelected($event)" accept="image/*">
+            </div>
+
+            <!-- Motivo -->
+            <div class="col-12 mb-3">
+                <label class="form-label">Motivo del Ajuste <span class="text-danger">*</span></label>
+                <textarea class="form-control" rows="3" [(ngModel)]="motivo"
+                    placeholder="Explique la razón del cambio..."></textarea>
+            </div>
+        </div>
+
+        <div class="d-grid gap-2">
+            <button class="btn btn-success btn-lg" (click)="guardarAjuste()">Guardar Cambios</button>
+        </div>
+    </div>
+</div>

@@ -1,7 +1,8 @@
-/*import { Component, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { NavBarComponent } from '../../nav-bar/nav-bar.component';
+import { StockService } from '../../../services/stock/stock.service';
 
 
 @Component({
@@ -12,14 +13,14 @@ import { NavBarComponent } from '../../nav-bar/nav-bar.component';
   styleUrls: ['./proveedores.component.css']
 })
 export class ProveedoresComponent implements OnInit {
-  proveedores: Proveedor[] = [];
+  proveedores: any[] = [];
   cargando = true;
   error: string | null = null;
 
   constructor(
     private router: Router,
-    private proveedoresService: ProveedoresService
-  ) {}
+    private stockService: StockService
+  ) { }
 
   ngOnInit(): void {
     this.cargarProveedores();
@@ -28,7 +29,7 @@ export class ProveedoresComponent implements OnInit {
   cargarProveedores(): void {
     this.cargando = true;
     this.error = null;
-    this.recepcionService.listarProveedores().subscribe({
+    this.stockService.getProveedores().subscribe({
       next: (lista) => {
         this.proveedores = lista || [];
         this.cargando = false;
@@ -41,7 +42,11 @@ export class ProveedoresComponent implements OnInit {
     });
   }
 
+  verHistorial(id: number): void {
+    this.router.navigate(['/stock/proveedores', id]);
+  }
+
   volver(): void {
     this.router.navigate(['/stock']);
   }
-}*/
+}

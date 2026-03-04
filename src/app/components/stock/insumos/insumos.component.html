@@ -25,7 +25,15 @@
   <div *ngIf="vista === 'grid'" class="row g-3">
     <div class="col-12 col-sm-6 col-md-4 col-lg-3" *ngFor="let insumo of insumos">
       <div class="card producto-card" (dblclick)="abrirDetalle(insumo)">
-        <img [src]="insumo.imagen" class="card-img-top producto-img" [alt]="insumo.nombre">
+        <!-- Imagen con fallback -->
+        <div class="card-img-top d-flex align-items-center justify-content-center bg-light"
+          style="height: 200px; overflow: hidden;">
+          <img *ngIf="insumo.imagen" [src]="insumo.imagen" [alt]="insumo.nombre" class="img-fluid"
+            style="max-height: 100%; width: auto;" (error)="insumo.imagen = ''">
+          <div *ngIf="!insumo.imagen" class="text-center text-muted">
+            <span class="material-symbols-outlined" style="font-size: 64px;">image_not_supported</span>
+          </div>
+        </div>
         <div class="card-body">
           <h5 class="card-title">{{ insumo.nombre }}</h5>
           <p class="card-text text-muted mb-1">{{ insumo.marca }}</p>
@@ -54,7 +62,13 @@
       <tbody>
         <tr *ngFor="let insumo of insumos" (dblclick)="abrirDetalle(insumo)" style="cursor: pointer;">
           <td>
-            <img [src]="insumo.imagen" [alt]="insumo.nombre" class="tabla-img">
+            <div style="width: 50px; height: 50px;"
+              class="d-flex align-items-center justify-content-center bg-light rounded overflow-hidden border">
+              <img *ngIf="insumo.imagen" [src]="insumo.imagen" [alt]="insumo.nombre"
+                style="width: 100%; height: 100%; object-fit: cover;" (error)="insumo.imagen = ''">
+              <span *ngIf="!insumo.imagen" class="material-symbols-outlined text-muted"
+                style="font-size: 24px;">image_not_supported</span>
+            </div>
           </td>
           <td>{{ insumo.id }}</td>
           <td>{{ insumo.nombre }}</td>
@@ -77,15 +91,33 @@
     <div class="modal-body">
       <div class="row g-3">
         <div class="col-md-5 text-center">
-          <img [src]="insumoSeleccionado.imagen" [alt]="insumoSeleccionado.nombre" class="modal-img">
+          <div class="d-flex align-items-center justify-content-center bg-light rounded border"
+            style="height: 250px; overflow: hidden;">
+            <img *ngIf="insumoSeleccionado.imagen" [src]="insumoSeleccionado.imagen" [alt]="insumoSeleccionado.nombre"
+              class="img-fluid" style="max-height: 100%;" (error)="insumoSeleccionado.imagen = ''">
+            <div *ngIf="!insumoSeleccionado.imagen" class="text-muted">
+              <span class="material-symbols-outlined" style="font-size: 96px;">image_not_supported</span>
+              <p>Sin imagen disponible</p>
+            </div>
+          </div>
         </div>
         <div class="col-md-7">
-          <p><strong>Código:</strong> {{ insumoSeleccionado.id }}</p>
+          <p><strong>Código Interno:</strong> {{ insumoSeleccionado.id }}</p>
+          <p *ngIf="insumoSeleccionado.codigo_arce"><strong>Código ARCE:</strong> {{ insumoSeleccionado.codigo_arce }}
+          </p>
           <p><strong>Marca:</strong> {{ insumoSeleccionado.marca }}</p>
-          <p><strong>Proveedor:</strong> {{ insumoSeleccionado.proveedor }}</p>
+          <p><strong>Último Proveedor:</strong> {{ insumoSeleccionado.proveedor }}</p>
           <p><strong>Cantidad en stock:</strong> {{ insumoSeleccionado.stock_actual }}</p>
           <p><strong>Descripción:</strong></p>
           <p class="mb-0">{{ insumoSeleccionado.descripcion }}</p>
+
+          <div class="mt-4 pt-3 border-top">
+            <small class="text-muted fst-italic">
+              <i class="bi bi-info-circle me-1"></i>
+              Para ver el historial detallado de compras, visite la sección
+              <a routerLink="/stock/historial" (click)="cerrarModal()" class="text-decoration-none">Historial</a>.
+            </small>
+          </div>
         </div>
       </div>
     </div>

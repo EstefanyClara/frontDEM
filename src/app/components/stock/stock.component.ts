@@ -6,7 +6,7 @@ import { StockService } from '../../services/stock/stock.service';
 import * as XLSX from 'xlsx';
 import { Insumo } from '../../models/Insumo';
 import { AlertaStock } from '../../models/AlertaStock';
-
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-stock',
@@ -17,11 +17,36 @@ import { AlertaStock } from '../../models/AlertaStock';
 })
 export class StockComponent {
   alertasBajoStock: AlertaStock[] = [];
+  insumoSeleccionado: Insumo | null = null;
+  mostrarModal: boolean = false;
+  usuarioEsAdmin: boolean = false;
 
-  constructor(private router: Router, private stockService: StockService) {
+  constructor(
+    private router: Router,
+    private stockService: StockService,
+    private authService: AuthService
+  ) {
     this.stockService.getAlertasBajoStock().subscribe((alertas: AlertaStock[]) => {
-      this.alertasBajoStock = alertas;
+      this.alertasBajoStock = alertas.sort((a, b) => a.stockActual - b.stockActual);
     });
+
+    const user = this.authService.getLoggedUser();
+    console.log('Usuario logueado:', user);
+    // Allow all logged in users to access adjustment
+    if (user) {
+      this.usuarioEsAdmin = true;
+    }
+    console.log('Es Admin:', this.usuarioEsAdmin);
+  }
+
+  abrirModal(insumo: Insumo): void {
+    this.insumoSeleccionado = insumo;
+    this.mostrarModal = true;
+  }
+
+  cerrarModal(): void {
+    this.mostrarModal = false;
+    this.insumoSeleccionado = null;
   }
 
   onRecepcionInsumos(): void {
@@ -44,15 +69,24 @@ export class StockComponent {
     this.router.navigate(['/stock/proveedores']);
   }
 
+  onAjusteStock(): void {
+    this.router.navigate(['/stock/ajuste']);
+  }
+
+  onHistorial(): void {
+    this.router.navigate(['/stock/historial']);
+  }
+
   onImportarExcel(): void {
-    this.stockService.getInsumos().subscribe((insumos: Insumo[]) => {
+    this.stockService.getInsumos().subscribe((insumos: any[]) => {
       if (!insumos || !insumos.length) return;
 
-      const datos = insumos.map((i: Insumo) => ({
+      const datos = insumos.map((i: any) => ({
         'ID': i.id,
         'Nombre': i.nombre,
         'Marca': i.marca,
-        'Stock Actual': i.stock_actual
+        'Stock Actual': i.stock_actual,
+        'Proveedor': i.ultimo_proveedor || 'Sin registro'
       }));
 
       const hoja = XLSX.utils.json_to_sheet(datos);
@@ -68,7 +102,8 @@ export class StockComponent {
         { wch: 10 }, // ID
         { wch: 30 }, // Nombre
         { wch: 20 }, // Marca
-        { wch: 15 }  // Stock
+        { wch: 15 }, // Stock
+        { wch: 25 }  // Proveedor
       ];
 
       const libro = XLSX.utils.book_new();

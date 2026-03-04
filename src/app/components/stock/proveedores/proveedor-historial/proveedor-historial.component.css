@@ -1,0 +1,16 @@
+.container {
+    max-width: 1200px;
+}
+
+.table th {
+    white-space: nowrap;
+}
+
+.img-thumbnail {
+    padding: 0.15rem;
+    background-color: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 0.25rem;
+    max-width: 100%;
+    height: auto;
+}
